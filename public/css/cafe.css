@@ -1,0 +1,23 @@
+:root { --crema: #125f60; --crema-dark: #0b4849; --paper: #faf8f3; }
+body { background: var(--paper); color: #263b3b; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+a { color: var(--crema); text-underline-offset: .2em; }
+a:hover { color: var(--crema-dark); }
+.brand, .brand-heading { font-family: Georgia, 'Times New Roman', serif; }
+.brand { color: var(--crema); font-size: 1.8rem; line-height: 1; }
+.brand-subtitle { display: block; font: .58rem system-ui, sans-serif; letter-spacing: .17em; margin-top: .5rem; }
+.eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .14em; color: var(--crema); }
+.hero { background: #eeeae1; }
+.brand-panel { background: #bfded7; color: var(--crema-dark); }
+.card { border-color: #e0e5df; border-radius: 1rem; box-shadow: 0 6px 26px rgb(26 55 46 / 4%); }
+.auth-card { max-width: 540px; }
+.form-control { min-height: 46px; border-color: #b5c2bd; }
+.form-control:focus { border-color: var(--crema); box-shadow: 0 0 0 .2rem rgb(18 95 96 / 16%); }
+.btn-primary { --bs-btn-bg: var(--crema); --bs-btn-border-color: var(--crema); --bs-btn-hover-bg: var(--crema-dark); --bs-btn-hover-border-color: var(--crema-dark); --bs-btn-active-bg: var(--crema-dark); --bs-btn-active-border-color: var(--crema-dark); }
+.btn-outline-primary { --bs-btn-color: var(--crema); --bs-btn-border-color: var(--crema); --bs-btn-hover-bg: var(--crema); --bs-btn-hover-border-color: var(--crema); --bs-btn-active-bg: var(--crema-dark); --bs-btn-active-border-color: var(--crema-dark); }
+.btn { padding: .65rem 1.1rem; }
+.form-check-input:checked { background-color: var(--crema); border-color: var(--crema); }
+.skip-link { position: absolute; z-index: 1100; background: white; padding: 1rem; }
+@media (max-width: 575px) { main.container { padding-top: 2rem !important; } .display-4 { font-size: 2.6rem; } }
+
+.menu-sold-out{opacity:.7}.qr-image{display:block;width:100%;max-width:450px;height:auto;margin:0 auto}.table th,.table td{padding:1rem}.table th{font-size:.8rem;color:#536765}.status-pending{background:#f6e4b8;color:#684c10}.status-preparing{background:#d8e9f4;color:#17516d}.status-ready{background:#cce6d6;color:#165d3a}.status-completed{background:#dce5e1;color:#304c43}.status-cancelled{background:#f0d9d9;color:#7e2929}.order-line{border-left:4px solid #b6d4ca}.sticky-order{position:sticky;top:1rem}.form-select{min-height:46px}.addon-option{background:#f3f6f3;padding:.65rem;border-radius:.5rem}.order-price-note{font-size:.8rem;color:#526c64}@media print{nav,footer,.btn{display:none!important}.qr-image{max-width:450px}body{background:white}}
