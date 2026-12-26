@@ -33,6 +33,8 @@ if (liveOrder) {
             const response = await fetch(liveOrder.dataset.orderLive, {headers: {'Accept':'application/json'}});
             if (!response.ok) return;
             const data = await response.json();
+            const receipt = document.querySelector('[data-walk-in-receipt]');
+            if (receipt) receipt.hidden = data.payment_status !== 'paid';
             document.getElementById('tracking-status').textContent = data.status.charAt(0).toUpperCase()+data.status.slice(1);
             document.getElementById('tracking-payment').textContent = data.payment_status.charAt(0).toUpperCase()+data.payment_status.slice(1);
             document.getElementById('tracking-refresh').textContent = 'Last checked: '+data.updated_at+' (Dhaka time)';
@@ -97,3 +99,5 @@ if (builder) {
     });
     builder.addEventListener('submit',()=>{const button=builder.querySelector('[type="submit"]');button.disabled=true;button.textContent='Saving order…';});
 }
+
+document.querySelector('[data-print-receipt]')?.addEventListener('click', () => window.print());

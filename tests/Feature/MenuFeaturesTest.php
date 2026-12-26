@@ -57,6 +57,7 @@ class MenuFeaturesTest extends CafeTestCase
     public function test_negative_prices_and_overprecision_are_rejected(): void
     {
         $this->actingAs($this->staff('admin'));
+
         foreach (['-1', '5.555'] as $price) {
             $this->post('/admin/menu', ['kind' => 'regular', 'name' => 'Bad price', 'category' => 'Hot Drinks', 'price' => $price, 'vat_rate' => 5, 'is_available' => 1])->assertSessionHasErrors('price');
         }
@@ -103,10 +104,10 @@ class MenuFeaturesTest extends CafeTestCase
         (new QrCode)->matrix(str_repeat('a', 107));
     }
 
-    public function test_unused_features_are_not_exposed_as_completed_routes(): void
+    public function test_operations_and_loyalty_require_login(): void
     {
         foreach (['/inventory', '/loyalty', '/reports', '/suppliers'] as $path) {
-            $this->get($path)->assertNotFound();
+            $this->get($path)->assertRedirect(route('login'));
         }
     }
 

@@ -31,6 +31,7 @@ class PricingService
         }$addons = $addons->get()->keyBy('id');
         $lines = [];
         $subtotal = 0;
+
         foreach ($input['items'] as $index => $row) {
             $item = $items->get($row['menu_item_id']);
             if (! $item || ! $item->digital_menu_id || ! $item->is_available) {
@@ -42,6 +43,7 @@ class PricingService
             $base = Money::minor($item->price);
             $extras = [];
             $seen = [];
+
             foreach ($row['addons'] ?? [] as $a) {
                 $addon = $addons->get($a['add_on_id']);
                 if (! $addon || ! $addon->is_available || ! $item->addOns->contains('id', $addon->id) || in_array($addon->id, $seen, true)) {
@@ -53,7 +55,7 @@ class PricingService
             }
             $amount = $base * $row['quantity'];
             $subtotal += $amount;
-            $lines[] = ['menu_item_id' => $item->id, 'name' => $item->name, 'quantity' => $row['quantity'], 'unit_price' => $item->price, 'vat_rate' => $item->vat_rate, 'note' => $row['note'] ?? null, 'combo_contents' => $item->kind === 'combo' ? $item->components->pluck('name')->all() : null, 'addons' => $extras, 'minor' => $amount];
+            $lines[] = ['category' => $item->category, 'menu_item_id' => $item->id, 'name' => $item->name, 'quantity' => $row['quantity'], 'unit_price' => $item->price, 'vat_rate' => $item->vat_rate, 'note' => $row['note'] ?? null, 'combo_contents' => $item->kind === 'combo' ? $item->components->pluck('name')->all() : null, 'addons' => $extras, 'minor' => $amount];
         }
         if ($subtotal > 100000000) {
             $this->invalid('items', 'An order cannot exceed BDT 1,000,000 before VAT.');
@@ -80,6 +82,7 @@ class PricingService
         $shares = [];
         $fractions = [];
         $allocated = 0;
+
         foreach ($lines as $i => $line) {
             $product = $line['minor'] * $discount;
             $shares[$i] = $subtotal ? intdiv($product, $subtotal) : 0;
@@ -88,6 +91,7 @@ class PricingService
         }
         arsort($fractions, SORT_NUMERIC);
         $remaining = $discount - $allocated;
+
         foreach (array_keys($fractions) as $i) {
             if ($remaining <= 0) {
                 break;
@@ -95,6 +99,7 @@ class PricingService
             $remaining--;
         }
         $vat = 0;
+
         foreach ($lines as $i => &$line) {
             $tax = Money::percent($line['minor'] - $shares[$i], $line['vat_rate']);
             $vat += $tax;

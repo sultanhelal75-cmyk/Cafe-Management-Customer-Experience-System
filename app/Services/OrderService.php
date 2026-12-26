@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\DailyClosing;
+use App\Models\LoyaltyCard;
 use App\Models\Order;
 use App\Models\Promotion;
+use App\Models\Receipt;
 use App\Models\User;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -14,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
-    public function __construct(private PricingService $pricing) {}
+    public function __construct(private PricingService $pricing, private InventoryService $inventory) {}
 
     public function checkPickup(string $at): void
     {
@@ -32,6 +35,7 @@ class OrderService
 
             return $existing;
         }
+
         try {
             return DB::transaction(function () use ($data, $actor) {
                 $customer = $this->customer($data, $actor);
@@ -70,6 +74,8 @@ class OrderService
             if ($data['order_type'] === 'pickup') {
                 $this->checkPickup($data['pickup_at']);
             }
+            LoyaltyCard::release($order);
+            $order->reward = null;
             $this->releaseCoupon($order);
             $quote = $this->pricing->quote($data, true);
             $this->reserve($quote);
@@ -99,7 +105,12 @@ class OrderService
                 if ($order->payment_status === 'paid') {
                     $this->invalid('status', 'Paid orders cannot be cancelled; refund handling is outside this version.');
                 }
+                LoyaltyCard::release($order);
                 $this->releaseCoupon($order);
+            }
+            if ($status === 'completed') {
+                $this->inventory->fulfill($order, $actor);
+                LoyaltyCard::addStamp($order);
             }
             $order->status = $status;
             $order->save();
@@ -123,7 +134,10 @@ class OrderService
             if ($amount < $total) {
                 $this->invalid('tendered_amount', 'Cash received must cover the order total.');
             }
-            $order->fill(['payment_status' => 'paid', 'payment_method' => $method, 'paid_at' => now(), 'tendered_amount' => Money::decimal($amount), 'change_amount' => Money::decimal($amount - $total)])->save();
+            $paidAt = now();
+            DailyClosing::ensureOpen($paidAt->toDateString());
+            $order->fill(['payment_status' => 'paid', 'payment_method' => $method, 'paid_at' => $paidAt, 'tendered_amount' => Money::decimal($amount), 'change_amount' => Money::decimal($amount - $total)])->save();
+            Receipt::generate($order);
 
             return $order;
         }, 3);
@@ -162,12 +176,14 @@ class OrderService
     {
         $order->fill(collect($quote)->only(['subtotal', 'discount_amount', 'vat_amount', 'total'])->all());
         $order->fill(['promotion_id' => $quote['promotion']['id'] ?? null, 'promotion_name' => $quote['promotion']['name'] ?? null, 'coupon_code' => $quote['promotion']['code'] ?? null, 'discount_percent' => $quote['promotion']['percent'] ?? '0.00'])->save();
+
         foreach ($quote['lines'] as $line) {
             $addons = $line['addons'];
             unset($line['addons']);
             $row = $order->items()->create($line);
             $row->addOns()->createMany($addons);
         }
+        $order->update(['stock_plan' => $this->inventory->plan($order)]);
     }
 
     private function invalid(string $field, string $message): never
