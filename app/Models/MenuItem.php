@@ -54,4 +54,9 @@ class MenuItem extends Model
     {
         return $this->pairings()->whereNotNull('digital_menu_id')->where('category', 'Desserts')->where('is_available', true)->get();
     }
+
+    public function recipeItems()
+    {
+        return $this->hasMany(RecipeItem::class, 'menu_item_id');
+    }
 }

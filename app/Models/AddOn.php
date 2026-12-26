@@ -10,11 +10,16 @@ class AddOn extends Model
 
     protected function casts(): array
     {
-        return ['extra_price' => 'decimal:2', 'is_available' => 'boolean'];
+        return ['stock_quantity' => 'decimal:3', 'extra_price' => 'decimal:2', 'is_available' => 'boolean'];
     }
 
     public function updatePrice(string $price): void
     {
         $this->update(['extra_price' => $price]);
+    }
+
+    public function inventoryItem()
+    {
+        return $this->belongsTo(InventoryItem::class);
     }
 }

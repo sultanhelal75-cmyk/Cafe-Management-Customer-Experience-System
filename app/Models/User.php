@@ -9,7 +9,8 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable;
+    use HasFactory;
+    use Notifiable;
 
     public const ROLE_ADMIN = 'admin';
 
@@ -35,5 +36,20 @@ class User extends Authenticatable implements MustVerifyEmail
             self::ROLE_CUSTOMER => 'customer.dashboard',
             default => abort(403, 'Your account has an invalid role.'),
         };
+    }
+
+    public function loyaltyCard()
+    {
+        return $this->hasOne(LoyaltyCard::class);
+    }
+
+    public function feedback()
+    {
+        return $this->hasMany(Feedback::class);
+    }
+
+    public function dailyClosings()
+    {
+        return $this->hasMany(DailyClosing::class);
     }
 }

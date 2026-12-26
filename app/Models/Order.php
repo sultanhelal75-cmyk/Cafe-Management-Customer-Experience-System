@@ -14,7 +14,7 @@ class Order extends Model
 
     protected function casts(): array
     {
-        return ['pickup_at' => 'datetime', 'paid_at' => 'datetime', 'subtotal' => 'decimal:2', 'discount_amount' => 'decimal:2', 'vat_amount' => 'decimal:2', 'total' => 'decimal:2', 'tendered_amount' => 'decimal:2', 'change_amount' => 'decimal:2', 'discount_percent' => 'decimal:2'];
+        return ['stock_plan' => 'array', 'stamp_earned' => 'boolean', 'pickup_at' => 'datetime', 'paid_at' => 'datetime', 'subtotal' => 'decimal:2', 'discount_amount' => 'decimal:2', 'vat_amount' => 'decimal:2', 'total' => 'decimal:2', 'tendered_amount' => 'decimal:2', 'change_amount' => 'decimal:2', 'discount_percent' => 'decimal:2'];
     }
 
     public function items()
@@ -56,5 +56,30 @@ class Order extends Model
     public function recordPayment(string $method, ?string $amount = null): self
     {
         return app(OrderService::class)->pay($this, $method, $amount);
+    }
+
+    public function receipt()
+    {
+        return $this->hasOne(Receipt::class);
+    }
+
+    public function feedback()
+    {
+        return $this->hasOne(Feedback::class);
+    }
+
+    public function dailyClosing()
+    {
+        return $this->belongsTo(DailyClosing::class);
+    }
+
+    public function stockMovements()
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    public function canRedeem(): bool
+    {
+        return $this->customer_id && ! $this->promotion_id && ! $this->reward && $this->status === 'pending' && $this->payment_status === 'unpaid';
     }
 }

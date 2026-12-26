@@ -18,4 +18,9 @@ class OrderAddOn extends Model
     {
         return Money::decimal($this->quantity * Money::minor($this->unit_price));
     }
+
+    public function addOn()
+    {
+        return $this->belongsTo(AddOn::class);
+    }
 }

@@ -32,4 +32,16 @@ class OrderItem extends Model
     {
         return $this->line_total;
     }
+
+    public function rewardType(): ?int
+    {
+        if ($this->combo_contents || $this->unit_price <= 0) {
+            return null;
+        }
+        if ($this->category === 'Desserts' && str_contains(strtolower($this->name), 'brownie')) {
+            return 5;
+        }
+
+        return in_array($this->category, ['Hot Drinks', 'Cold Drinks'], true) ? 10 : null;
+    }
 }

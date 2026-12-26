@@ -49,3 +49,5 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 });
 
 require __DIR__.'/cafe.php';
+
+require __DIR__.'/operations.php';
